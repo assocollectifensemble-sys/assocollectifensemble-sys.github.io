@@ -2,7 +2,7 @@
   /* Palette de Cindy (site + carnet), 30/11/2026 :
      Prussian Blue #09122C (texte, liserés) · Rosy Copper #C26447 (gros chiffres) → #A85237 pour les boutons à texte blanc (contraste AA)
      Dark Spruce #3D4D2B · sarcelle du carnet #4F6F6E · kraft clair #F3EBDD. Le rose pâle Snow est écarté, à sa demande. */
-  --orange:#A85237; --orange-f:#A85237; --cuivre:#C26447; --sapin:#3D4D2B; --sarcelle:#4F6F6E;
+  --orange:#A85237; --orange-f:#A85237; --cuivre:#C26447; --sapin:#3D4D2B; --sarcelle:#3B5A59;
   --peche:#F3EBDD; --creme:#FFFFFF;
   --rose:#F3EBDD; --menthe:#E4EADF; --ciel:#E0EAE9; --lavande:#E6E8EE; --jaune:#F6EFDF;
   --encre:#09122C; --doux:#5B6270; --blanc:#fff;
@@ -48,7 +48,7 @@ p{margin:0 0 .7em}
   display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;
   box-shadow:0 0 0 6px rgba(255,255,255,.35)}
 .compteur-rond b{font-size:2rem;line-height:1}
-.compteur-rond small{font-size:.75rem;font-weight:700}
+.compteur-rond small{font-size:.75rem;font-weight:700;color:var(--encre)}
 
 /* Phrases qui défilent */
 .defile{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -2px;scrollbar-width:none}
@@ -130,9 +130,9 @@ label.etiquette{display:block;font-weight:800;margin:14px 0 8px}
 /* Barre d'onglets */
 .onglets{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#fff;padding:6px 6px calc(6px + var(--bas));
   box-shadow:0 -4px 20px rgba(0,0,0,.06);border-radius:22px 22px 0 0}
-.onglets button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:.7rem;font-weight:800;color:var(--doux);border-radius:14px}
+.onglets button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:.7rem;font-weight:800;color:var(--encre);border-radius:14px}
 .onglets .ico{font-size:1.3rem;line-height:1.1}
-.onglets button.actif{color:var(--orange-f);background:var(--peche)}
+.onglets button.actif{color:var(--encre);background:var(--peche)}
 
 /* Feuille (modale du bas) */
 .feuille{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -204,7 +204,7 @@ label.etiquette{display:block;font-weight:800;margin:14px 0 8px}
 .bienvenue p{font-size:1.05rem;line-height:1.45;margin:0 0 16px;color:#F1F5F4}
 .bv-logo .marque-pastille{display:inline-block;width:84px;height:84px;box-shadow:inset 0 0 0 18px var(--peche),0 10px 30px rgba(9,18,44,.25)}
 .bv-emoji{font-size:3rem}
-.bv-note{font-size:.92rem!important;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.7);border-radius:16px;padding:10px 12px}
+.bv-note{font-size:.92rem!important;background:rgba(9,18,44,.28);border:2px solid rgba(255,255,255,.7);border-radius:16px;padding:10px 12px}
 .bv-install{display:flex;flex-direction:column;gap:6px;align-items:center;background:#fff;color:var(--encre);border-radius:20px;padding:14px;margin:0 0 16px}
 .bv-install small{color:var(--doux);line-height:1.35}
 .bv-install .bouton.blanc{background:var(--orange);color:#fff;margin-top:4px}
@@ -238,7 +238,7 @@ label.etiquette{display:block;font-weight:800;margin:14px 0 8px}
 /* barre du bas */
 .v-trait .onglets{border-top:1px solid #E8E1D5;box-shadow:none}
 .v-trait .onglets .ico.trait{width:24px;height:24px;margin-bottom:2px}
-.v-trait .onglets button.actif{background:none;color:var(--orange-f)}
+.v-trait .onglets button.actif{background:none;color:var(--encre)}
 .v-trait .onglets button.actif .ico.trait{color:#fff;background:var(--orange);border-radius:10px;padding:5px;width:34px;height:34px;margin-top:-5px}
 /* badges */
 .v-trait .bdg > span.trait{width:46px;height:46px;border-radius:50%;padding:11px;margin:0 auto 4px;background:#F1EEE8;color:#A9A397}
