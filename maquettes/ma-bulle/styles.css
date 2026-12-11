@@ -1,8 +1,12 @@
 :root{
-  --orange:#FF8A3D; --orange-f:#E8691A; --peche:#FFE3D0; --creme:#FFF8F2;
-  --rose:#FFD6DE; --menthe:#CDEFE2; --ciel:#D3E8FB; --lavande:#E4DDFB; --jaune:#FFF0B8;
-  --encre:#3A2A22; --doux:#6A564B; --blanc:#fff;
-  --r:22px; --ombre:0 6px 20px rgba(232,105,26,.12);
+  /* Palette de Cindy (site + carnet), 30/11/2026 :
+     Prussian Blue #09122C (texte, liserés) · Rosy Copper #C26447 (gros chiffres) → #A85237 pour les boutons à texte blanc (contraste AA)
+     Dark Spruce #3D4D2B · sarcelle du carnet #4F6F6E · kraft clair #F3EBDD. Le rose pâle Snow est écarté, à sa demande. */
+  --orange:#A85237; --orange-f:#A85237; --cuivre:#C26447; --sapin:#3D4D2B; --sarcelle:#4F6F6E;
+  --peche:#F3EBDD; --creme:#FFFFFF;
+  --rose:#F3EBDD; --menthe:#E4EADF; --ciel:#E0EAE9; --lavande:#E6E8EE; --jaune:#F6EFDF;
+  --encre:#09122C; --doux:#5B6270; --blanc:#fff;
+  --r:20px; --ombre:0 6px 20px rgba(9,18,44,.07);
   --haut:env(safe-area-inset-top,0px); --bas:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box}
@@ -11,21 +15,21 @@ html,body{margin:0;background:var(--creme);color:var(--encre);
   font:16px/1.5 "Nunito","Segoe UI Rounded","SF Pro Rounded",system-ui,-apple-system,sans-serif;
   -webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-input,textarea{font:inherit;color:inherit}
+input,textarea{font:inherit;color:var(--encre)}
 h1,h2,h3{line-height:1.2;margin:0 0 .4em}
 h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1.05rem}
 p{margin:0 0 .7em}
 .doux{color:var(--doux)} .petit{font-size:.85rem}
 
 .entete{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
-  padding:calc(10px + var(--haut)) 16px 10px;background:var(--orange);color:#fff}
+  padding:calc(10px + var(--haut)) 16px 10px;background:var(--sarcelle);color:#fff}
 .marque{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}
 .marque-pastille{width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 6px var(--peche)}
-.btn-aide{background:#fff;color:var(--orange-f);font-weight:800;border-radius:999px;padding:8px 14px;font-size:.9rem}
+.btn-aide{background:#fff;color:var(--encre);font-weight:800;border-radius:999px;padding:8px 14px;font-size:.9rem}
 
 .ecran{max-width:560px;margin:0 auto;padding:18px 16px calc(96px + var(--bas));outline:none}
 .carte{background:var(--blanc);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--ombre);border:2px solid #fff}
-.carte.orange{background:var(--orange);color:#fff}
+.carte.orange{background:var(--sapin);color:#fff}
 .carte.peche{background:var(--peche)} .carte.rose{background:var(--rose)} .carte.menthe{background:var(--menthe)}
 .carte.ciel{background:var(--ciel)} .carte.lavande{background:var(--lavande)} .carte.jaune{background:var(--jaune)}
 .titre-section{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 10px}
@@ -33,14 +37,14 @@ p{margin:0 0 .7em}
 
 .bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--orange);color:#fff;
   font-weight:800;border-radius:999px;padding:12px 20px;min-height:46px}
-.bouton.blanc{background:#fff;color:var(--orange-f)}
+.bouton.blanc{background:#fff;color:var(--encre)}
 .bouton.ligne{background:transparent;color:var(--orange-f);box-shadow:inset 0 0 0 2px var(--orange)}
 .bouton.plein{width:100%}
 .lien{color:var(--orange-f);font-weight:800;text-decoration:underline}
 
 /* Compteur */
 .compteur{display:flex;align-items:center;gap:16px}
-.compteur-rond{flex:none;width:96px;height:96px;border-radius:50%;background:#fff;color:var(--orange-f);
+.compteur-rond{flex:none;width:96px;height:96px;border-radius:50%;background:#fff;color:var(--cuivre);
   display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;
   box-shadow:0 0 0 6px rgba(255,255,255,.35)}
 .compteur-rond b{font-size:2rem;line-height:1}
@@ -52,7 +56,7 @@ p{margin:0 0 .7em}
 .phrase{flex:0 0 82%;scroll-snap-align:center;min-height:130px;border-radius:var(--r);padding:20px;
   display:flex;align-items:center;font-weight:800;font-size:1.1rem;border:3px solid #fff;box-shadow:var(--ombre)}
 .points{display:flex;justify-content:center;gap:6px}
-.points i{width:7px;height:7px;border-radius:50%;background:#F3C6A8}
+.points i{width:7px;height:7px;border-radius:50%;background:#D9CDB9}
 .points i.on{background:var(--orange);width:18px;border-radius:4px}
 
 /* Humeurs */
@@ -63,12 +67,12 @@ p{margin:0 0 .7em}
 .humeur.on{background:var(--peche);border-color:var(--orange);color:var(--encre)}
 
 .puces{display:flex;flex-wrap:wrap;gap:8px}
-.puce{padding:8px 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px #EBB998;font-weight:700;font-size:.9rem}
+.puce{padding:8px 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px #C9BBA3;font-weight:700;font-size:.9rem}
 .puce.on{background:var(--orange);color:#fff;box-shadow:none}
 
 .curseur{width:100%;accent-color:var(--orange)}
 .curseur-val{font-weight:900;color:var(--orange-f);font-size:1.3rem}
-textarea,.champ{width:100%;border:2px solid #F3D3BE;border-radius:16px;padding:12px 14px;background:#fff;resize:vertical;min-height:48px}
+textarea,.champ{width:100%;border:2px solid #D9CDB9;border-radius:16px;padding:12px 14px;background:#fff;resize:vertical;min-height:48px}
 textarea:focus,.champ:focus{outline:none;border-color:var(--orange)}
 label.etiquette{display:block;font-weight:800;margin:14px 0 8px}
 
@@ -94,7 +98,7 @@ label.etiquette{display:block;font-weight:800;margin:14px 0 8px}
 .cal-entete button{width:40px;height:40px;border-radius:50%;background:var(--peche);font-weight:900}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
 .cal .j{font-size:.7rem;font-weight:800;color:var(--doux)}
-.cal .c{position:relative;aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;background:#F7EEE7}
+.cal .c{position:relative;aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;background:#F4F1EC}
 .cal .c.vide{background:none}
 .cal .c.auj{box-shadow:inset 0 0 0 2px var(--orange)}
 .legende{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:.75rem;color:var(--doux);font-weight:700}
@@ -109,7 +113,7 @@ label.etiquette{display:block;font-weight:800;margin:14px 0 8px}
 .galerie figure{margin:0;position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--peche)}
 .galerie img{width:100%;height:100%;object-fit:cover;display:block}
 .galerie .suppr{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-weight:900}
-.ajout-photo{aspect-ratio:1;border-radius:14px;border:3px dashed #F3C6A8;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--orange)}
+.ajout-photo{aspect-ratio:1;border-radius:14px;border:3px dashed #D9CDB9;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--orange)}
 
 .liste-perso li{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--ombre)}
 .liste-perso{list-style:none;margin:0 0 10px;padding:0}
@@ -132,7 +136,7 @@ label.etiquette{display:block;font-weight:800;margin:14px 0 8px}
 
 /* Feuille (modale du bas) */
 .feuille{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.feuille-fond{position:absolute;inset:0;background:rgba(58,42,34,.45)}
+.feuille-fond{position:absolute;inset:0;background:rgba(9,18,44,.45)}
 .feuille-carte{position:relative;width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--creme);
   border-radius:28px 28px 0 0;padding:26px 18px calc(24px + var(--bas));animation:monte .25s ease}
 @keyframes monte{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
@@ -141,26 +145,26 @@ label.etiquette{display:block;font-weight:800;margin:14px 0 8px}
 /* Respiration */
 .souffle{display:flex;flex-direction:column;align-items:center;gap:18px;padding:12px 0}
 .bulle{width:220px;height:220px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative}
-.bulle::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFD2B0,var(--orange));
-  transform:scale(var(--s,.45));transition:transform var(--t,1s) ease-in-out;box-shadow:0 0 0 14px rgba(255,138,61,.12)}
+.bulle::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8FB0AE,var(--orange));
+  transform:scale(var(--s,.45));transition:transform var(--t,1s) ease-in-out;box-shadow:0 0 0 14px rgba(79,111,110,.15)}
 .bulle span{position:relative;color:#fff;font-weight:900;font-size:1.15rem;text-shadow:0 1px 6px rgba(0,0,0,.2);text-align:center}
 .chrono{font-weight:900;font-size:1.4rem;color:var(--orange-f)}
 .etape-num{font-weight:900;color:var(--orange-f)}
 .etape-texte{font-size:1.15rem;font-weight:700;min-height:5em}
-.barre{height:8px;border-radius:8px;background:#F7E1D2;overflow:hidden;margin:10px 0 16px}
+.barre{height:8px;border-radius:8px;background:#EAE2D3;overflow:hidden;margin:10px 0 16px}
 .barre i{display:block;height:100%;background:var(--orange);transition:width .3s}
 
 /* Aide */
 .num{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--ombre);text-decoration:none;color:inherit}
-.num.urgent{background:#FFE1E1}
+.num.urgent{background:#F6E4DC}
 .num b{display:block}
 .num small{color:var(--doux)}
 .num .tel{margin-left:auto;flex:none;background:var(--orange);color:#fff;font-weight:900;border-radius:999px;padding:8px 12px;font-size:.85rem}
 
 /* Verrou */
-.verrou{position:fixed;inset:0;z-index:50;background:var(--orange);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px}
+.verrou{position:fixed;inset:0;z-index:50;background:var(--sarcelle);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px}
 .verrou-logo{font-size:2.4rem}
-.verrou .doux{color:#FFE3D0}
+.verrou .doux{color:#DCE7E6}
 .pin-points{display:flex;justify-content:center;gap:14px;margin:18px 0}
 .pin-points i{width:16px;height:16px;border-radius:50%;border:3px solid #fff}
 .pin-points i.on{background:#fff}
@@ -180,31 +184,31 @@ label.etiquette{display:block;font-weight:800;margin:14px 0 8px}
 .rituel-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .rituel-tete h2{margin:0}
 .serie{background:var(--peche);color:var(--orange-f);font-weight:900;font-size:.8rem;border-radius:999px;padding:4px 10px}
-.etape-r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 4px;border-top:2px dashed #F7E1D2}
+.etape-r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 4px;border-top:2px dashed #EAE2D3}
 .etape-r b{display:block;line-height:1.25} .etape-r small{color:var(--doux);display:block;line-height:1.3}
 .etape-r .coche{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-weight:900;color:var(--orange-f);box-shadow:inset 0 0 0 2px var(--orange);background:#fff}
 .etape-r.ok .coche{background:var(--orange);color:#fff;box-shadow:none}
 .etape-r.ok b{color:var(--doux);text-decoration:line-through;text-decoration-color:var(--orange)}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.bdg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border-radius:16px;background:#F6F1EC;filter:grayscale(1);opacity:.55}
+.bdg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border-radius:16px;background:#F4F1EC;filter:grayscale(1);opacity:.55}
 .bdg span{font-size:1.7rem} .bdg small{font-size:.72rem;font-weight:800;line-height:1.2}
 .bdg.on{background:var(--peche);filter:none;opacity:1;box-shadow:inset 0 0 0 2px #fff}
 
 /* Première ouverture, installation, sauvegarde (V1.3) */
-.bienvenue{position:fixed;inset:0;z-index:19;background:linear-gradient(165deg,#FFA25E 0%,var(--orange) 55%,#F7763A 100%);color:#fff;
+.bienvenue{position:fixed;inset:0;z-index:19;background:linear-gradient(165deg,#5E7F7E 0%,var(--sarcelle) 55%,#3E5958 100%);color:#fff;
   display:flex;align-items:center;justify-content:center;padding:calc(24px + var(--haut)) 22px calc(24px + var(--bas));overflow:auto}
 .bv-carte{width:100%;max-width:420px;text-align:center;animation:bvIn .35s ease}
 @keyframes bvIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .bienvenue h1{font-size:1.9rem;line-height:1.15;margin:14px 0 10px;font-weight:900}
-.bienvenue p{font-size:1.05rem;line-height:1.45;margin:0 0 16px;color:#FFF3EA}
-.bv-logo .marque-pastille{display:inline-block;width:84px;height:84px;box-shadow:inset 0 0 0 18px var(--peche),0 10px 30px rgba(160,60,0,.25)}
+.bienvenue p{font-size:1.05rem;line-height:1.45;margin:0 0 16px;color:#F1F5F4}
+.bv-logo .marque-pastille{display:inline-block;width:84px;height:84px;box-shadow:inset 0 0 0 18px var(--peche),0 10px 30px rgba(9,18,44,.25)}
 .bv-emoji{font-size:3rem}
 .bv-note{font-size:.92rem!important;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.7);border-radius:16px;padding:10px 12px}
 .bv-install{display:flex;flex-direction:column;gap:6px;align-items:center;background:#fff;color:var(--encre);border-radius:20px;padding:14px;margin:0 0 16px}
 .bv-install small{color:var(--doux);line-height:1.35}
 .bv-install .bouton.blanc{background:var(--orange);color:#fff;margin-top:4px}
-.bienvenue .champ{text-align:center;font-size:1.1rem;border:2px solid #fff}
+.bienvenue .champ{text-align:center;font-size:1.1rem;border:2px solid #fff;color:var(--encre);background:#fff}
 .bienvenue .bouton.plein{width:100%}
 .bv-lien{display:block;margin:14px auto 0;color:#fff!important;font-weight:800;text-decoration:underline;background:none}
 .bv-date{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:14px}
@@ -222,26 +226,62 @@ label.etiquette{display:block;font-weight:800;margin:14px 0 8px}
 /* ===== Variante B : traits blancs, plus de blanc, gros chiffres ===== */
 .v-trait body,.v-trait{background:#fff}
 .v-trait .ecran{padding-top:22px}
-.v-trait .carte{box-shadow:0 1px 0 rgba(58,42,34,.04),0 8px 24px rgba(58,42,34,.06);border:1px solid #F3E7DE}
+.v-trait .carte{box-shadow:0 1px 0 rgba(58,42,34,.04),0 8px 24px rgba(58,42,34,.06);border:1px solid #E8E1D5}
 .v-trait .carte.orange{border-color:var(--orange)}
 .v-trait svg{width:100%;height:100%;display:block}
 .v-trait .ico.trait{display:flex;align-items:center;justify-content:center}
 /* tuiles d'exercices : pastille orange, trait blanc */
-.v-trait .tuile .ico.trait{width:48px;height:48px;border-radius:16px;background:var(--orange);color:#fff;padding:11px;box-shadow:0 6px 14px rgba(232,105,26,.25)}
+.v-trait .tuile .ico.trait{width:48px;height:48px;border-radius:16px;background:var(--orange);color:#fff;padding:11px;box-shadow:0 6px 14px rgba(61,77,43,.25)}
 /* rangées (articles, réglages) */
-.v-trait .rangee{border:1px solid #F3E7DE}
+.v-trait .rangee{border:1px solid #E8E1D5}
 .v-trait .rangee .ico.trait{background:var(--orange);color:#fff;padding:11px}
 /* barre du bas */
-.v-trait .onglets{border-top:1px solid #F3E7DE;box-shadow:none}
+.v-trait .onglets{border-top:1px solid #E8E1D5;box-shadow:none}
 .v-trait .onglets .ico.trait{width:24px;height:24px;margin-bottom:2px}
 .v-trait .onglets button.actif{background:none;color:var(--orange-f)}
 .v-trait .onglets button.actif .ico.trait{color:#fff;background:var(--orange);border-radius:10px;padding:5px;width:34px;height:34px;margin-top:-5px}
 /* badges */
-.v-trait .bdg > span.trait{width:46px;height:46px;border-radius:50%;padding:11px;margin:0 auto 4px;background:#F1ECE8;color:#B9AAA0}
-.v-trait .bdg.on > span.trait{background:var(--orange);color:#fff;box-shadow:0 6px 14px rgba(232,105,26,.3)}
+.v-trait .bdg > span.trait{width:46px;height:46px;border-radius:50%;padding:11px;margin:0 auto 4px;background:#F1EEE8;color:#A9A397}
+.v-trait .bdg.on > span.trait{background:var(--orange);color:#fff;box-shadow:0 6px 14px rgba(61,77,43,.3)}
 /* petites icônes dans le texte */
 .v-trait i.mini{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:4px;color:var(--orange-f)}
 .v-trait .bv-emoji.trait{width:76px;height:76px;margin:0 auto;border:3px solid #fff;border-radius:50%;padding:16px;color:#fff}
 /* gros chiffres */
 .v-trait .compteur-rond{width:118px;height:118px}
 .v-trait .compteur-rond b{font-size:2.9rem;font-weight:900;letter-spacing:-.02em}
+
+/* ===== Refonte 30/11 (retours de Cindy) ===== */
+.v-trait .tuile .ico.trait,.v-trait .rangee .ico.trait{background:var(--sapin);box-shadow:0 6px 14px rgba(61,77,43,.22)}
+.v-trait .onglets button.actif{color:var(--encre)}
+.v-trait .onglets button.actif .ico.trait{background:var(--sapin)}
+.v-trait .bdg.on > span.trait{background:var(--sapin)}
+.v-trait i.mini{color:var(--sapin)}
+.inspiration{background:var(--sarcelle)!important;color:#fff;border:0!important}
+.sur-titre{display:inline-block;font-size:.75rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.citation{font-size:1.15rem;font-weight:800;line-height:1.4;margin:6px 0 0}
+.carte.prio{border:2px solid var(--encre)!important;box-shadow:none}
+.carte.prio.fait{background:#FBF8F2}
+.prio-tete{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.prio-tete h2{margin:0;flex:1}
+.prio-num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--encre);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+.prio.fait .prio-num{background:var(--sapin)}
+.puce{color:var(--encre);box-shadow:inset 0 0 0 2px #C9BBA3}
+.puce.on{background:var(--sapin);color:#fff}
+.gratitude .champ+.champ,.bv-pourquoi .champ+.champ{margin-top:8px}
+textarea+textarea{margin-top:8px}
+.curseur{accent-color:var(--sapin)}
+.curseur-val{color:var(--encre)}
+.curseur-bornes{display:flex;justify-content:space-between;margin-top:2px}
+.cal .c.rempli{background:var(--sapin);color:#fff}
+.tuile-aide{display:block;font-size:.8rem;line-height:1.3;color:var(--encre);margin:6px 0 4px;font-weight:600}
+.tuile{min-height:150px}
+.aide-exo{font-weight:800;color:var(--sapin);background:var(--menthe);border-radius:14px;padding:10px 12px}
+.serie{background:var(--peche);color:var(--encre)}
+.etape-r .coche{color:var(--encre);box-shadow:inset 0 0 0 2px var(--encre)}
+.etape-r.ok .coche{background:var(--sapin)}
+.etape-r.ok b{text-decoration-color:var(--sapin)}
+.barre i{background:var(--sapin)}
+.points i.on{background:var(--sapin)}
+.entree{border-left-color:var(--sapin)}
+.lien{color:var(--encre)}
+.cal .c.auj{box-shadow:inset 0 0 0 2px var(--encre)}

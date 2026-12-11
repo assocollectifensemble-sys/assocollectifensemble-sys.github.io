@@ -1,7 +1,12 @@
 /* Contenus de l'appli — TEXTES PROVISOIRES à valider ou réécrire par Cindy.
    Tout ce qui est ici peut être modifié sans toucher au reste du code. */
 window.CONTENUS = {
+  // Nom provisoire. Les 5 noms proposés par les jeunes s'essaient avec ?nom=safespace|nisus|nia|roots|declic
   nomAppli: "Ma bulle",
+  nomsPossibles: { safespace: "SafeSpace", nisus: "Nisus", nia: "Nia", roots: "Roots", declic: "Déclic" },
+
+  // Phrase d'accueil (mots de Cindy, 30/11)
+  mission: "Ton appli pour être soutenu·e et garder ta motivation pour diminuer et/ou arrêter un comportement addictif.",
 
   // Numéros vérifiés le 15/10/2026 sur les sites officiels (service-public.gouv.fr, sites des lignes).
   aide: [
@@ -13,7 +18,9 @@ window.CONTENUS = {
     { nom: "Joueurs Info Service", detail: "Jeux d'argent et écrans, 8h-23h, 7j/7", tel: "0974751313", aff: "09 74 75 13 13" }
   ],
 
+  // Inspiration du jour : une citation par jour, qui change chaque jour. Brouillons, à remplacer par les citations de Cindy.
   phrases: [
+    "Tu ne peux pas arrêter les vagues, mais tu peux apprendre à surfer dessus. (Jon Kabat-Zinn)",
     "Une envie, c'est une vague : elle monte, puis elle redescend.",
     "Tu n'as pas besoin d'être parfait·e pour avancer.",
     "Chaque petite victoire compte. Même aujourd'hui.",
@@ -41,7 +48,11 @@ window.CONTENUS = {
     "Passer une heure sans ton téléphone, et voir ce que ça fait."
   ],
 
-  emotions: ["Joie", "Calme", "Fierté", "Fatigue", "Tristesse", "Colère", "Peur", "Stress", "Ennui", "Solitude", "Envie forte"],
+  // Mots d'émotion (3 au choix par jour). Les 7 premiers viennent du vocal de Cindy (30/11), les autres sont à valider.
+  emotions: ["Joyeux·se", "Motivé·e", "Triste", "Épuisé·e", "Déprimé·e", "Honteux·se", "Malade",
+    "Calme", "Fier·e", "Soulagé·e", "Confiant·e", "Reconnaissant·e",
+    "Stressé·e", "Anxieux·se", "En colère", "Frustré·e", "Seul·e", "Ennuyé·e", "Envie forte de consommer"],
+  maxEmotions: 3,
 
   humeurs: [
     { n: 1, e: "😣", mot: "Très dur", c: "#B9A7F5" },
@@ -52,13 +63,13 @@ window.CONTENUS = {
   ],
 
   exercices: [
-    { id: "coherence", titre: "Cohérence cardiaque", duree: "3 min", ico: "💗", couleur: "rose",
+    { id: "coherence", aide: "Ça aide à calmer le cœur et la tête quand le stress monte.", titre: "Cohérence cardiaque", duree: "3 min", ico: "💗", couleur: "rose",
       intro: "Suis la bulle : tu inspires quand elle grandit, tu expires quand elle rapetisse. 5 secondes chacune. Ça calme le cœur et la tête.",
       type: "respiration", rythme: [5, 0, 5, 0], total: 180 },
-    { id: "carre", titre: "Respiration carrée", duree: "2 min", ico: "🟧", couleur: "orange",
+    { id: "carre", aide: "Ça aide à retrouver ton calme et ta concentration en 2 minutes.", titre: "Respiration carrée", duree: "2 min", ico: "🟧", couleur: "orange",
       intro: "Inspire 4 secondes, bloque 4, expire 4, bloque 4. Comme si tu dessinais un carré.",
       type: "respiration", rythme: [4, 4, 4, 4], total: 120 },
-    { id: "cinqsens", titre: "Les 5 sens", duree: "3 min", ico: "🖐️", couleur: "menthe",
+    { id: "cinqsens", aide: "Ça aide à revenir ici et maintenant quand les pensées s'emballent.", titre: "Les 5 sens", duree: "3 min", ico: "🖐️", couleur: "menthe",
       intro: "Pour revenir ici et maintenant, quand ça tourne trop vite dans ta tête. Décris sans juger.",
       type: "etapes", etapes: [
         "Regarde autour de toi : trouve 5 choses que tu vois.",
@@ -68,7 +79,7 @@ window.CONTENUS = {
         "Remarque 1 goût dans ta bouche.",
         "Bravo. Prends une grande respiration. Comment tu te sens maintenant ?"
       ] },
-    { id: "pleineconscience", titre: "Pleine conscience", duree: "3 min", ico: "🍃", couleur: "jaune",
+    { id: "pleineconscience", aide: "Ça aide à te poser et à mieux comprendre ce qui se passe en toi.", titre: "Pleine conscience", duree: "3 min", ico: "🍃", couleur: "jaune",
       intro: "Une petite méditation pour te poser. Tu remarques ce qui se passe en toi, sans juger et sans rien changer.",
       type: "etapes", etapes: [
         "Installe-toi confortablement, assis·e ou allongé·e. Ferme les yeux si tu veux.",
@@ -78,7 +89,7 @@ window.CONTENUS = {
         "Remarque l'émotion qui est là, et donne-lui un nom. Elle a le droit d'être là.",
         "Reviens doucement : bouge les doigts, ouvre les yeux. Comment tu te sens maintenant ?"
       ] },
-    { id: "vague", titre: "Surfer sur l'envie", duree: "10 min", ico: "🌊", couleur: "ciel",
+    { id: "vague", aide: "Ça aide à laisser passer une envie forte sans y répondre tout de suite.", titre: "Surfer sur l'envie", duree: "10 min", ico: "🌊", couleur: "ciel",
       intro: "Quand l'envie arrive, tu n'es pas obligé·e d'y répondre tout de suite. On la regarde passer, comme une vague.",
       type: "etapes", minuteur: 600, etapes: [
         "Note la force de ton envie, de 0 à 10.",
@@ -87,7 +98,7 @@ window.CONTENUS = {
         "Lance le minuteur de 10 minutes. Pendant ce temps, tu peux bouger, boire un verre d'eau, mettre une musique.",
         "Note à nouveau ton envie de 0 à 10. Elle a bougé ? Même un peu, c'est une victoire."
       ] },
-    { id: "pensees", titre: "Repérer ses pensées", duree: "5 min", ico: "💭", couleur: "lavande",
+    { id: "pensees", aide: "Ça aide à prendre du recul sur une pensée qui te fait du mal.", titre: "Repérer ses pensées", duree: "5 min", ico: "💭", couleur: "lavande",
       intro: "Nos pensées ne sont pas toujours des vérités. On apprend à les remarquer.",
       type: "etapes", etapes: [
         "Quelle pensée tourne dans ta tête en ce moment ? Écris-la dans ton journal ou dans ta tête.",
@@ -95,7 +106,7 @@ window.CONTENUS = {
         "Qu'est-ce que tu dirais à un·e ami·e qui aurait cette pensée ?",
         "Trouve une phrase plus douce pour toi."
       ] },
-    { id: "yoga", titre: "Yoga tout doux", duree: "5 min", ico: "🧘", couleur: "peche",
+    { id: "yoga", aide: "Ça aide à relâcher les tensions du corps et à mieux dormir.", titre: "Yoga tout doux", duree: "5 min", ico: "🧘", couleur: "peche",
       intro: "Trois postures simples pour relâcher les tensions. Va doucement, sans forcer.",
       type: "etapes", etapes: [
         "La montagne : debout, pieds ancrés au sol. Grandis-toi en inspirant, relâche les épaules en expirant. 5 respirations.",

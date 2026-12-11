@@ -1,6 +1,10 @@
 /* Ma bulle — V1. Tout reste sur le téléphone : aucun compte, aucun serveur. */
 (() => {
 const C = window.CONTENUS;
+/* Nom à l'essai : ?nom=safespace|nisus|nia|roots|declic (garde le choix pour la suite de la visite) */
+{ const q = new URLSearchParams(location.search).get("nom"); if (q && C.nomsPossibles[q.toLowerCase()]) localStorage.setItem("mb_nomEssai", q.toLowerCase());
+  const n = localStorage.getItem("mb_nomEssai"); if (n && C.nomsPossibles[n]) C.nomAppli = C.nomsPossibles[n];
+  document.title = C.nomAppli; }
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad = n => String(n).padStart(2, "0");
@@ -72,23 +76,23 @@ const enAppli = () => matchMedia("(display-mode: standalone)").matches || naviga
 const estIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let promptInstall = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInstall = e; if (vue === "accueil" && $("#ecran")) afficher("accueil", true); });
-addEventListener("appinstalled", () => { S.set("installee", true); promptInstall = null; toast("Ma bulle est sur ton écran d'accueil 🎉"); if (vue === "accueil") afficher("accueil", true); });
+addEventListener("appinstalled", () => { S.set("installee", true); promptInstall = null; toast(C.nomAppli + " est sur ton écran d'accueil 🎉"); if (vue === "accueil") afficher("accueil", true); });
 function montrerBandeauInstall() {
   if (enAppli() || S.get("installee", false)) return false;
   const plusTard = S.get("installPlusTard", 0); return Date.now() - plusTard > 3 * 864e5;
 }
 function guideInstall(html = "") {
   if (promptInstall) { promptInstall.prompt(); promptInstall.userChoice.then(c => { if (c.outcome === "accepted") S.set("installee", true); promptInstall = null; }); return; }
-  ouvrir(`<div style="font-size:2.2rem">📲</div><h1>Mettre Ma bulle sur ton écran d'accueil</h1>
+  ouvrir(`<div style="font-size:2.2rem">📲</div><h1>Mettre ${esc(C.nomAppli)} sur ton écran d'accueil</h1>
     ${estIOS() ? `<ol class="etapes-install">
         <li>En bas de Safari, touche le bouton <b>Partager</b> <span class="pict">⬆️</span></li>
         <li>Fais défiler et choisis <b>« Sur l'écran d'accueil »</b> <span class="pict">➕</span></li>
-        <li>Touche <b>Ajouter</b>, puis ouvre Ma bulle depuis son icône.</li></ol>
+        <li>Touche <b>Ajouter</b>, puis ouvre ${esc(C.nomAppli)} depuis son icône.</li></ol>
         <p class="petit doux">Sur iPhone, l'appli installée garde ses propres données : installe-la avant de commencer à écrire, c'est plus simple.</p>`
       : `<ol class="etapes-install">
         <li>Touche le menu du navigateur <span class="pict">⋮</span> (en haut à droite)</li>
         <li>Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b></li>
-        <li>Ouvre Ma bulle depuis son icône.</li></ol>`}
+        <li>Ouvre ${esc(C.nomAppli)} depuis son icône.</li></ol>`}
     ${html}<button class="bouton plein" data-fermer>J'ai compris</button>`);
 }
 
@@ -102,7 +106,7 @@ async function sauvegarder() {
   const fichier = new File([JSON.stringify({ appli: "ma-bulle", version: 1, date: new Date().toISOString(), donnees, photos: ph })], nom, { type: "application/json" });
   S.set("derniereSauvegarde", Date.now());
   if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
-    try { await navigator.share({ files: [fichier], title: "Sauvegarde Ma bulle" }); toast("Sauvegarde prête 💾"); return; } catch (e) { if (e.name === "AbortError") return; }
+    try { await navigator.share({ files: [fichier], title: "Sauvegarde " + C.nomAppli }); toast("Sauvegarde prête 💾"); return; } catch (e) { if (e.name === "AbortError") return; }
   }
   const a = document.createElement("a"); a.href = URL.createObjectURL(fichier); a.download = nom; document.body.appendChild(a); a.click(); a.remove();
   toast("Sauvegarde téléchargée 💾");
@@ -118,7 +122,7 @@ async function restaurer(f) {
     for (const p of j.photos || []) { const blob = await (await fetch(p.d)).blob();
       await new Promise(ok => { const tx = db.transaction("photos", "readwrite"); tx.objectStore("photos").put({ id: p.id, t: p.t, blob }); tx.oncomplete = ok; }); }
     S.set("accueilFait", true); toast("Tout est revenu 💛"); afficher("accueil");
-  } catch { toast("Ce fichier n'est pas une sauvegarde Ma bulle"); }
+  } catch { toast("Ce fichier n'est pas une sauvegarde de l'appli"); }
 }
 
 /* ---------- Première ouverture ---------- */
@@ -128,7 +132,7 @@ function bienvenue(etape = 0) {
   const points = n => `<div class="bv-points">${[0,1,2,3].map(i => `<i class="${i === n ? "on" : ""}"></i>`).join("")}</div>`;
   const E = [
     () => `<div class="bv-logo"><span class="marque-pastille"></span></div><h1>Bienvenue dans<br>${esc(C.nomAppli)}</h1>
-      <p>Ton espace à toi pour prendre soin de toi, jour après jour.</p>
+      <p>${esc(C.mission)}</p>
       <p class="bv-note">🔒 Tout reste sur ton téléphone. Pas de compte, rien n'est envoyé.</p>
       ${enAppli() ? "" : `<div class="bv-install"><b>📲 Installe-la d'abord sur ton écran d'accueil</b><small>${estIOS() ? "Sur iPhone, ce que tu écris dans Safari ne passe pas dans l'appli installée." : "Elle s'ouvrira comme une vraie appli, même sans internet."}</small>
         <button class="bouton blanc" data-bv="install">Comment faire ?</button></div>`}
@@ -141,11 +145,11 @@ function bienvenue(etape = 0) {
       <button class="bouton blanc plein" data-bv="cpt-auj">À partir d'aujourd'hui</button>
       <form data-bvform="compteur" class="bv-date"><label>Depuis une autre date :</label><input class="champ" type="date" name="v" max="${auj()}"><button class="bouton blanc">OK</button></form>
       <button class="lien bv-lien" data-bv="suite">Plus tard</button>`,
-    () => `${points(3)}<div class="bv-emoji">💛</div><h1>Pourquoi tu le fais ?</h1><p>Écris une chose qui te donne envie d'avancer. Tu la reliras chaque jour dans ton rituel.</p>
-      <form data-bvform="motiv"><input class="champ" name="v" maxlength="140" placeholder="Ex. : me sentir libre"><button class="bouton blanc plein" style="margin-top:14px">Suivant</button></form>
+    () => `${points(3)}<div class="bv-emoji">💛</div><h1>Pourquoi tu le fais ?</h1><p>Jusqu'à 3 raisons qui te donnent envie d'avancer. Tu les reliras chaque jour.</p>
+      <form data-bvform="motiv" class="bv-pourquoi">${[1,2,3].map(i => `<input class="champ" name="v${i}" maxlength="140" placeholder="${["Ex. : me sentir libre","Ex. : pour ma famille","Ex. : retrouver mon énergie"][i-1]}">`).join("")}<button class="bouton blanc plein" style="margin-top:14px">Suivant</button></form>
       <button class="lien bv-lien" data-bv="suite">Passer</button>`,
     () => `<div class="bv-emoji">🌟</div><h1>C'est prêt${S.get("prenom", "") ? ", " + esc(S.get("prenom")) : ""} !</h1>
-      <p>Chaque jour, ton rituel t'attend sur l'accueil : 3 petits pas, quelques minutes.</p>
+      <p>Chaque jour, sur l'accueil, tes 3 priorités t'attendent : comment tu te sens, ta gratitude, ton rituel.</p>
       <p class="bv-note">Le bouton <b>Besoin d'aide</b>, en haut, est toujours là si ça ne va pas.</p>
       <button class="bouton blanc plein" data-bv="fin">Entrer dans ma bulle</button>`
   ];
@@ -158,7 +162,8 @@ function bienvenue(etape = 0) {
     if (a === "restaurer") $("#bvFichier", el).click();
   });
   const fi = $("#bvFichier", el); if (fi) fi.onchange = async () => { if (fi.files[0]) { await restaurer(fi.files[0]); if (S.get("accueilFait", false)) { el.hidden = true; document.body.style.overflow = ""; demanderPersistance(); } } };
-  el.querySelectorAll("[data-bvform]").forEach(f => f.onsubmit = e => { e.preventDefault(); const v = f.v.value.trim(), t = f.dataset.bvform;
+  el.querySelectorAll("[data-bvform]").forEach(f => f.onsubmit = e => { e.preventDefault(); const t = f.dataset.bvform, v = f.v ? f.v.value.trim() : "";
+    if (t === "motiv") { const l = [1,2,3].map(i => f["v" + i].value.trim()).filter(Boolean); if (l.length) S.set("motivations", l.slice(0, 3)); suite(); return; }
     if (t === "prenom" && v) S.set("prenom", v);
     if (t === "compteur") { if (!v) return; S.set("compteur", v); }
     if (t === "motiv" && v) S.set("motivations", [...S.get("motivations", []), v]);
@@ -175,23 +180,28 @@ function joursSans() {
 /* ---------- Écrans ---------- */
 const VUES = {
 accueil() {
-  const j = journal(), today = j[auj()], n = joursSans();
-  const idx = Math.floor(new Date(auj()).getTime() / 864e5);
+  const j = journal(), today = j[auj()] || {}, n = joursSans();
+  const idx = idxJour();
   const ex = C.exercices[idx % C.exercices.length], defi = C.defis[idx % C.defis.length];
   const r = rituel(auj()), se = serie();
   const exFait = C.exercices.find(e => e.id === (exosFaits()[auj()] || []).slice(-1)[0]); const exR = exFait || ex;
-  const ordre = C.phrases.map((p, i) => C.phrases[(i + idx) % C.phrases.length]);
-  const coul = ["peche","rose","menthe","ciel","lavande","jaune"];
   const prenom = S.get("prenom", "");
+  const emo = today.emotions || [], grat = today.gratitude || ["", "", ""];
+  const faits = (emo.length ? 1 : 0) + (grat.some(Boolean) ? 1 : 0) + (r.n === 3 ? 1 : 0);
   return `
   <h1>${prenom ? "Coucou " + esc(prenom) + " 👋" : "Coucou 👋"}</h1>
   <p class="doux">${dateLongue(auj())}</p>
+
+  <section class="carte inspiration">
+    <span class="sur-titre">Inspiration du jour</span>
+    <p class="citation">${esc(C.phrases[idx % C.phrases.length])}</p>
+  </section>
 
   <section class="carte orange compteur">
     <div class="compteur-rond">${n == null ? "<b>–</b><small>jours</small>" : `<b>${n}</b><small>jour${n > 1 ? "s" : ""}</small>`}</div>
     <div>
       ${n == null
-        ? `<h2>Mon compteur</h2><p>Compte les jours depuis que tu as décidé de faire une pause.</p><button class="bouton blanc" data-act="compteur">Démarrer</button>`
+        ? `<h2>Mon compteur</h2><p>Compte les jours depuis que tu as décidé d'arrêter ou de diminuer.</p><button class="bouton blanc" data-act="compteur">Démarrer</button>`
         : `<h2>${n === 0 ? "C'est le début 🌱" : "Bravo, continue 💪"}</h2><p class="petit">Depuis le ${dateLongue(S.get("compteur"))}</p><button class="lien" style="color:#fff" data-act="compteur">Modifier</button>`}
     </div>
   </section>
@@ -205,31 +215,31 @@ accueil() {
     <div class="bandeau-btns"><button class="bouton" data-act="sauver">Sauvegarder</button><button class="lien" data-act="sauver-plus-tard">Plus tard</button></div>
   </section>` : ""}
 
-  <section class="carte rituel">
-    <div class="rituel-tete"><h2>Mon rituel du jour</h2>${se ? `<span class="serie">🔥 ${se} jour${se > 1 ? "s" : ""} de suite</span>` : ""}</div>
+  <div class="titre-section"><h2>Mes priorités du jour</h2><span class="serie">${faits}/3</span></div>
+
+  <section class="carte prio ${emo.length ? "fait" : ""}">
+    <div class="prio-tete"><span class="prio-num">${emo.length ? "✓" : "1"}</span><h2>Comment tu te sens ?</h2></div>
+    <p class="petit doux">Choisis jusqu'à ${C.maxEmotions} mots.</p>
+    ${puces(emo, "data-emo-acc")}
+  </section>
+
+  <section class="carte prio ${grat.some(Boolean) ? "fait" : ""}">
+    <div class="prio-tete"><span class="prio-num">${grat.some(Boolean) ? "✓" : "2"}</span><h2>Ma gratitude du jour</h2></div>
+    <p class="petit doux">Trois choses pour lesquelles tu dis merci aujourd'hui, même toutes petites.</p>
+    <form data-form="gratitude" class="gratitude">${[0,1,2].map(i => `<input class="champ" name="g${i}" maxlength="160" placeholder="Merci pour…" value="${esc(grat[i] || "")}">`).join("")}
+    <button class="bouton plein" style="margin-top:10px">Enregistrer</button></form>
+  </section>
+
+  <section class="carte prio rituel ${r.n === 3 ? "fait" : ""}">
+    <div class="prio-tete"><span class="prio-num">${r.n === 3 ? "✓" : "3"}</span><h2>Mon rituel du jour</h2>${se ? `<span class="serie">🔥 ${se} jour${se > 1 ? "s" : ""} de suite</span>` : ""}</div>
     <p class="petit doux" style="margin:0">${r.n === 3 ? "Rituel terminé, bravo 💛 À demain !" : "3 petits pas, quelques minutes."}</p>
     <div class="barre"><i style="width:${r.n / 3 * 100}%"></i></div>
-    <button class="etape-r ${r.motiv ? "ok" : ""}" data-act="r-motiv"><span class="coche">${r.motiv ? "✓" : "1"}</span><span><b>Je relis pourquoi je le fais</b><small>Mes motivations</small></span></button>
+    <button class="etape-r ${r.motiv ? "ok" : ""}" data-act="r-motiv"><span class="coche">${r.motiv ? "✓" : "1"}</span><span><b>Je relis pourquoi je le fais</b><small>Mes 3 raisons</small></span></button>
     <button class="etape-r ${r.exo ? "ok" : ""}" data-ex="${exR.id}"><span class="coche">${r.exo ? "✓" : "2"}</span><span><b>Mon exercice : ${esc(exR.titre)}</b><small>${exR.ico} ${exR.duree}${r.exo ? "" : " · ou celui de ton choix"}</small></span></button>
     <button class="etape-r ${r.defi ? "ok" : ""}" data-act="r-defi"><span class="coche">${r.defi ? "✓" : "3"}</span><span><b>Mon petit défi</b><small>${esc(defi)}</small></span></button>
   </section>
 
-  <section class="carte">
-    <h2>Comment tu te sens ?</h2>
-    <div class="humeurs">${C.humeurs.map(h => `<button class="humeur ${today && today.humeur === h.n ? "on" : ""}" data-humeur="${h.n}"><span>${h.e}</span>${h.mot}</button>`).join("")}</div>
-    ${today ? `<p class="petit doux" style="margin:10px 0 0">Noté aujourd'hui. <button class="lien" data-vue-go="journal">Compléter mon journal</button></p>` : ""}
-  </section>
-
-  <div class="titre-section"><h2>Phrases pour toi</h2></div>
-  <div class="defile" id="defile">${ordre.map((p, i) => `<div class="phrase ${coul[i % coul.length]}">${esc(p)}</div>`).join("")}</div>
-  <div class="points" id="points">${ordre.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
-
-
-  <section class="carte peche bientot" style="margin-top:22px">
-    <span class="badge">BIENTÔT</span>
-    <h2 style="margin-top:8px">Le carnet complet</h2>
-    <p class="doux" style="margin:0">Plus d'outils, d'explications et d'exercices pour aller plus loin.</p>
-  </section>`;
+  <p class="petit doux" style="text-align:center">Pour aller plus loin : <button class="lien" data-vue-go="journal">mon journal du jour</button></p>`;
 },
 
 journal() {
@@ -242,20 +252,23 @@ journal() {
   <section class="carte">
     <div class="cal-entete" style="margin-bottom:4px"><h2 style="margin:0">${k === auj() ? "Aujourd'hui" : esc(dateLongue(k))}</h2>
       ${k !== auj() ? `<button class="lien" data-jour="${auj()}">Revenir à aujourd'hui</button>` : ""}</div>
-    <label class="etiquette">Mon humeur</label>
-    <div class="humeurs">${C.humeurs.map(h => `<button class="humeur ${e.humeur === h.n ? "on" : ""}" data-j-humeur="${h.n}"><span>${h.e}</span>${h.mot}</button>`).join("")}</div>
+    <label class="etiquette">Comment tu te sens ? <span class="petit doux">(jusqu'à ${C.maxEmotions} mots)</span></label>
+    ${puces(e.emotions || [], "data-emo")}
 
-    <label class="etiquette">Ce que je ressens</label>
-    <div class="puces">${C.emotions.map(x => `<button class="puce ${(e.emotions || []).includes(x) ? "on" : ""}" data-emo="${esc(x)}">${esc(x)}</button>`).join("")}</div>
-
-    <label class="etiquette" for="envie">Mon envie aujourd'hui <span class="curseur-val" id="envieVal">${e.envie ?? 0}</span>/10</label>
-    <input type="range" min="0" max="10" value="${e.envie ?? 0}" class="curseur" id="envie">
+    <label class="etiquette" for="envie">Mon envie de consommer aujourd'hui <span class="curseur-val" id="envieVal">${e.envie ?? 0}</span>/10</label>
+    <input type="range" min="0" max="10" value="${e.envie ?? 0}" class="curseur" id="envie" data-touche="${e.envie != null ? 1 : 0}">
+    <div class="curseur-bornes petit doux"><span>0 = aucune envie</span><span>10 = très forte</span></div>
 
     <label class="etiquette" for="positif">Un moment positif ✨</label>
     <textarea id="positif" rows="2" placeholder="Même tout petit…">${esc(e.positif || "")}</textarea>
 
-    <label class="etiquette" for="dur">Un moment où ça n'allait pas</label>
-    <textarea id="dur" rows="2" placeholder="Qu'est-ce qui s'est passé ? Qu'est-ce qui m'a aidé·e ?">${esc(e.dur || "")}</textarea>
+    <label class="etiquette" for="soutien">Un moment qui t'a soutenu·e ou motivé·e</label>
+    <textarea id="soutien" rows="2" placeholder="Une personne, une parole, une réussite…">${esc(e.soutien || "")}</textarea>
+
+    <label class="etiquette">Un moment difficile</label>
+    <textarea id="durQuoi" rows="2" placeholder="Quand, pourquoi, qu'est-ce qui s'est passé ?">${esc(e.durQuoi || e.dur || "")}</textarea>
+    <textarea id="durCorps" rows="2" placeholder="Qu'est-ce que tu as ressenti, à quel endroit de ton corps ?">${esc(e.durCorps || "")}</textarea>
+    <textarea id="durPensees" rows="2" placeholder="Qu'est-ce que tu t'es dit ? Quelles pensées as-tu repérées ?">${esc(e.durPensees || "")}</textarea>
 
     <button class="bouton plein" style="margin-top:14px" data-act="enregistrer">Enregistrer</button>
   </section>
@@ -263,13 +276,13 @@ journal() {
   <section class="carte">
     <div class="cal-entete"><button data-mois="-1" aria-label="Mois précédent">‹</button><h2 style="margin:0">${MOIS[+m.slice(5) - 1]} ${m.slice(0, 4)}</h2><button data-mois="1" aria-label="Mois suivant">›</button></div>
     ${calendrier(m, j)}
-    <div class="legende">${C.humeurs.map(h => `<span><i style="background:${h.c}"></i>${h.mot}</span>`).join("")}</div>
+    <p class="cal-legende">Les jours remplis sont en vert.</p>
   </section>
 
   <section class="carte">
-    <h2>Mon parcours (14 jours)</h2>
+    <h2>Mon envie de consommer (14 jours)</h2>
     ${courbe(j)}
-    <p class="petit doux" style="margin:6px 0 0"><span style="color:var(--orange-f);font-weight:900">●</span> humeur &nbsp; <span style="color:#9B87E8;font-weight:900">●</span> envie</p>
+    <p class="petit doux" style="margin:6px 0 0">0 = aucune envie, 10 = très forte. Quand la courbe descend, c'est une victoire.</p>
   </section>
 
   <div class="titre-section"><h2>Mes badges</h2></div>
@@ -277,17 +290,17 @@ journal() {
     <p class="petit doux" style="margin:10px 0 0">Un badge gagné reste gagné, même si tu repars de zéro.</p></section>
 
   ${Object.keys(j).length ? `<div class="titre-section"><h2>Mes dernières notes</h2></div>
-  <section class="carte">${Object.keys(j).sort().reverse().slice(0, 7).map(d => { const x = j[d]; const h = C.humeurs.find(h => h.n === x.humeur);
-    return `<div class="entree"><time>${esc(dateLongue(d))} ${h ? h.e : ""}</time>
+  <section class="carte">${Object.keys(j).sort().reverse().slice(0, 7).map(d => { const x = j[d];
+    return `<div class="entree"><time>${esc(dateLongue(d))}</time>
       ${x.emotions && x.emotions.length ? `<div class="petit doux">${x.emotions.map(esc).join(" · ")}</div>` : ""}
-      ${x.positif ? `<p style="margin:4px 0 0">✨ ${esc(x.positif)}</p>` : ""}${x.dur ? `<p style="margin:4px 0 0">☁️ ${esc(x.dur)}</p>` : ""}</div>`; }).join("")}</section>` : ""}`;
+      ${x.positif ? `<p style="margin:4px 0 0">✨ ${esc(x.positif)}</p>` : ""}${(x.gratitude || []).filter(Boolean).length ? `<p style="margin:4px 0 0">🙏 ${x.gratitude.filter(Boolean).map(esc).join(" · ")}</p>` : ""}${x.soutien ? `<p style="margin:4px 0 0">💪 ${esc(x.soutien)}</p>` : ""}${x.durQuoi || x.dur ? `<p style="margin:4px 0 0">☁️ ${esc(x.durQuoi || x.dur)}</p>` : ""}</div>`; }).join("")}</section>` : ""}`;
 },
 
 exercices() {
   return `
   <h1>Exercices</h1>
   <p class="doux">Pour te calmer, revenir dans ton corps, laisser passer une envie.</p>
-  <div class="tuiles">${C.exercices.map(x => `<button class="tuile ${x.couleur}" data-ex="${x.id}"><span class="ico">${x.ico}</span><span><b>${esc(x.titre)}</b><small>${x.duree}</small></span></button>`).join("")}</div>
+  <div class="tuiles">${C.exercices.map(x => `<button class="tuile ${x.couleur}" data-ex="${x.id}"><span class="ico">${x.ico}</span><span><b>${esc(x.titre)}</b><span class="tuile-aide">${esc(x.aide || "")}</span><small>${x.duree}</small></span></button>`).join("")}</div>
   <p class="provisoire">Exercices à valider par Cindy</p>`;
 },
 
@@ -306,10 +319,10 @@ coffre() {
   <p class="doux">Ce qui te donne de la force, à garder sous la main.</p>
 
   <section class="carte jaune">
-    <h2>Mes motivations</h2>
-    <p class="petit doux">Pourquoi je fais ça ? Pour qui ? Pour quoi ?</p>
+    <h2>Pourquoi je le fais</h2>
+    <p class="petit doux">Jusqu'à 3 raisons : pour toi, pour quelqu'un, pour une chose que tu veux vivre.</p>
     <ul class="liste-perso">${motiv.map((x, i) => `<li><span>💛 ${esc(x)}</span><button data-suppr-motiv="${i}" aria-label="Supprimer">×</button></li>`).join("")}</ul>
-    <form class="ajout-ligne" data-form="motiv"><input class="champ" name="v" maxlength="140" placeholder="Ex. : me sentir libre"><button class="bouton">+</button></form>
+    ${motiv.length < 3 ? `<form class="ajout-ligne" data-form="motiv"><input class="champ" name="v" maxlength="140" placeholder="Ex. : me sentir libre"><button class="bouton">+</button></form>` : `<p class="petit doux" style="margin:0">Tes 3 raisons sont là. Pour en changer une, enlève-la avec ×.</p>`}
   </section>
 
   <section class="carte menthe">
@@ -347,6 +360,15 @@ coffre() {
 }
 };
 
+function puces(choisis, attr) {
+  return `<div class="puces">${C.emotions.map(x => `<button class="puce ${choisis.includes(x) ? "on" : ""}" ${attr}="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+}
+function basculerEmotion(liste, mot) {
+  const s = [...liste]; const i = s.indexOf(mot);
+  if (i >= 0) s.splice(i, 1); else { if (s.length >= C.maxEmotions) { toast(`${C.maxEmotions} mots maximum : enlève-en un d'abord`); return null; } s.push(mot); }
+  return s;
+}
+
 function calendrier(m, j) {
   const [y, mo] = m.split("-").map(Number);
   const premier = new Date(y, mo - 1, 1), nb = new Date(y, mo, 0).getDate();
@@ -354,9 +376,9 @@ function calendrier(m, j) {
   let h = ["L","M","M","J","V","S","D"].map(x => `<div class="j">${x}</div>`).join("");
   for (let i = 0; i < decal; i++) h += `<div class="c vide"></div>`;
   for (let d = 1; d <= nb; d++) {
-    const k = `${y}-${pad(mo)}-${pad(d)}`, e = j[k], hu = e && C.humeurs.find(x => x.n === e.humeur);
+    const k = `${y}-${pad(mo)}-${pad(d)}`, e = j[k], hu = e && ((e.emotions || []).length || (e.gratitude || []).some(Boolean) || e.positif || e.envie != null);
     const fx = (exosFaits()[k] || []).length;
-    h += `<button class="c ${k === auj() ? "auj" : ""} ${fx ? "ex" : ""}" data-jour="${k}" style="${hu ? "background:" + hu.c : ""}" aria-label="${d}${fx ? ", exercice fait" : ""}">${hu ? hu.e : d}</button>`;
+    h += `<button class="c ${k === auj() ? "auj" : ""} ${fx ? "ex" : ""} ${hu ? "rempli" : ""}" data-jour="${k}" aria-label="${d}${hu ? ", journal rempli" : ""}${fx ? ", exercice fait" : ""}">${d}</button>`;
   }
   return `<div class="cal">${h}</div>`;
 }
@@ -373,9 +395,9 @@ function courbe(j) {
   };
   const vide = !jours.some(k => j[k]);
   return `<svg class="courbe" viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe d'humeur et d'envie">
-    ${[0, .5, 1].map(f => `<line x1="${P}" x2="${W - P}" y1="${P + f * (H - 2 * P)}" y2="${P + f * (H - 2 * P)}" stroke="#F3E2D6" stroke-dasharray="4 4"/>`).join("")}
-    ${ligne(e => e.envie ?? null, 10, "#9B87E8")}${ligne(e => e.humeur ? e.humeur - 1 : null, 4, "#FF8A3D")}
-    ${vide ? `<text x="${W / 2}" y="${H / 2 + 5}" text-anchor="middle" fill="#7A675C" font-size="13" font-weight="700">Remplis ton journal pour voir ta courbe</text>` : ""}
+    ${[0, .5, 1].map(f => `<line x1="${P}" x2="${W - P}" y1="${P + f * (H - 2 * P)}" y2="${P + f * (H - 2 * P)}" stroke="#E6DCCB" stroke-dasharray="4 4"/>`).join("")}
+    ${ligne(e => e.envie ?? null, 10, "#3D4D2B")}
+    ${vide ? `<text x="${W / 2}" y="${H / 2 + 5}" text-anchor="middle" fill="#5B6270" font-size="13" font-weight="700">Remplis ton journal pour voir ta courbe</text>` : ""}
   </svg>`;
 }
 
@@ -405,18 +427,20 @@ function majJour(modif) {
 }
 function lireFormulaire() {
   const k = journal.jour || auj(), e = journal()[k] || {};
-  return { envie: +$("#envie").value, positif: $("#positif").value.trim(), dur: $("#dur").value.trim(), emotions: e.emotions || [] };
+  const v = id => $("#" + id).value.trim();
+  return { envie: ($("#envie").dataset.touche === "1" ? +$("#envie").value : e.envie), positif: v("positif"), soutien: v("soutien"), durQuoi: v("durQuoi"), durCorps: v("durCorps"), durPensees: v("durPensees"), emotions: e.emotions || [] };
 }
 
 /* ---------- Clics ---------- */
 ecran.addEventListener("click", async e => {
   const t = e.target.closest("button, [data-jour]"); if (!t) return;
   const d = t.dataset;
-  if (d.humeur) { majJour({ humeur: +d.humeur }); toast("C'est noté 💛"); afficher("accueil"); return; }
+  if (d.emoAcc) { const j = journal(), k = auj(), s = basculerEmotion((j[k] && j[k].emotions) || [], d.emoAcc); if (!s) return;
+    const sv = journal.jour; journal.jour = null; majJour({ emotions: s }); journal.jour = sv;
+    const y = scrollY; afficher("accueil", true); scrollTo(0, y); return; }
   if (d.vueGo) { afficher(d.vueGo); return; }
-  if (d.jHumeur) { majJour(Object.assign(lireFormulaire(), { humeur: +d.jHumeur })); afficher("journal", true); return; }
-  if (d.emo) { const k = journal.jour || auj(), j = journal(), em = new Set((j[k] && j[k].emotions) || []);
-    em.has(d.emo) ? em.delete(d.emo) : em.add(d.emo); majJour(Object.assign(lireFormulaire(), { emotions: [...em] })); t.classList.toggle("on"); return; }
+  if (d.emo) { const k = journal.jour || auj(), j = journal(), s = basculerEmotion((j[k] && j[k].emotions) || [], d.emo); if (!s) return;
+    majJour(Object.assign(lireFormulaire(), { emotions: s })); t.classList.toggle("on"); return; }
   if (d.jour) { journal.jour = d.jour === auj() ? null : d.jour; journal.mois = d.jour.slice(0, 7); afficher("journal", true); return; }
   if (d.mois) { const [y, m] = (journal.mois || auj().slice(0, 7)).split("-").map(Number); const n = new Date(y, m - 1 + +d.mois, 1);
     journal.mois = `${n.getFullYear()}-${pad(n.getMonth() + 1)}`; afficher("journal", true); return; }
@@ -444,7 +468,7 @@ ecran.addEventListener("click", async e => {
   if (act === "effacer") { if (confirm("Effacer TOUT ce que tu as noté sur ce téléphone ? Ça ne peut pas être annulé.")) {
       Object.keys(localStorage).filter(k => k.startsWith("mb_")).forEach(k => localStorage.removeItem(k)); await photos.vider(); toast("Tout est effacé"); afficher("accueil"); bienvenue(0); } }
 });
-ecran.addEventListener("input", e => { if (e.target.id === "envie") $("#envieVal").textContent = e.target.value; });
+ecran.addEventListener("input", e => { if (e.target.id === "envie") { e.target.dataset.touche = "1"; $("#envieVal").textContent = e.target.value; } });
 ecran.addEventListener("change", async e => {
   if (e.target.id === "envie") majJour(lireFormulaire());
   if (e.target.id === "filePhoto") {
@@ -452,15 +476,18 @@ ecran.addEventListener("change", async e => {
     e.target.value = ""; chargerGalerie();
   }
 });
-ecran.addEventListener("focusout", e => { if (e.target.id === "positif" || e.target.id === "dur") majJour(lireFormulaire()); });
+ecran.addEventListener("focusout", e => { if (["positif", "soutien", "durQuoi", "durCorps", "durPensees"].includes(e.target.id)) majJour(lireFormulaire()); });
 document.addEventListener("submit", e => {
   const f = e.target.closest("[data-form]"); if (!f) return; e.preventDefault();
-  const v = f.v.value.trim(), type = f.dataset.form;
+  const type = f.dataset.form;
+  if (type === "gratitude") { const g = [0,1,2].map(i => f["g" + i].value.trim()); const sv = journal.jour; journal.jour = null; majJour({ gratitude: g }); journal.jour = sv;
+    toast(g.some(Boolean) ? "Gratitude notée 🙏" : "C'est noté"); afficher("accueil"); return; }
+  const v = f.v.value.trim();
   if (type === "prenom") { S.set("prenom", v); fermer(); afficher(vue); return; }
   if (!v) return;
-  if (type === "motivR") { S.set("motivations", [...S.get("motivations", []), v]); fermer(); ouvrirMotivations(); return; }
+  if (type === "motivR") { S.set("motivations", [...S.get("motivations", []), v].slice(0, 3)); fermer(); ouvrirMotivations(); return; }
   if (type === "victoire") { S.set("victoires", [...S.get("victoires", []), { d: auj(), t: v }]); toast("Bravo, c'est une vraie victoire 🏆"); afficher("coffre"); return; }
-  if (type === "motiv") { S.set("motivations", [...S.get("motivations", []), v]); afficher("coffre"); }
+  if (type === "motiv") { S.set("motivations", [...S.get("motivations", []), v].slice(0, 3)); afficher("coffre"); }
   if (type === "musique") { let url = v; if (!/^https?:\/\//i.test(url)) url = "https://" + url;
     try { const u = new URL(url); S.set("musiques", [...S.get("musiques", []), { url: u.href, nom: u.hostname.replace(/^www\./, "") + (u.pathname.length > 1 ? u.pathname.slice(0, 24) : "") }]); afficher("coffre"); }
     catch { toast("Ce lien n'a pas l'air valide"); } }
@@ -482,7 +509,7 @@ function ouvrirMotivations() {
       <button class="bouton plein" id="luMotiv">Je les ai relues ✓</button>`
     : `<p class="doux">Écris ce qui te donne envie d'avancer : pour toi, pour quelqu'un, pour une chose que tu veux vivre.</p>
       <form class="ajout-ligne" data-form="motivR"><input class="champ" name="v" maxlength="140" placeholder="Ex. : me sentir libre"><button class="bouton">+</button></form>`}
-    <p class="petit doux" style="margin-top:14px">Tu peux les changer quand tu veux dans « Mon coffre ».</p>`, el => {
+    <p class="petit doux" style="margin-top:14px">Jusqu'à 3 raisons. Tu peux les changer quand tu veux dans « Mon coffre ».</p>`, el => {
     const b = $("#luMotiv", el); if (b) b.onclick = () => { cocherRituel("motiv"); fermer(); afficher("accueil"); toast("Bien joué 💛"); };
   });
 }
@@ -516,14 +543,15 @@ function majBadges() { // les badges gagnés restent gagnés, même si le compte
 
 /* ---------- Ressenti après un exercice ---------- */
 function ressentiApres(x, el) {
-  el.innerHTML = `<div style="font-size:2.4rem">💛</div><h1>Bravo, c'est fait !</h1><p class="doux">Et maintenant, tu te sens comment ?</p>
-    <div class="humeurs">${C.humeurs.map(h => `<button class="humeur" data-apres="${h.n}"><span>${h.e}</span>${h.mot}</button>`).join("")}</div>
-    <button class="lien" style="margin-top:16px" id="passer">Passer</button>`;
+  let choix = [];
+  el.innerHTML = `<div style="font-size:2.4rem">💛</div><h1>Bravo, c'est fait !</h1><p class="doux">Et maintenant, tu te sens comment ? Jusqu'à ${C.maxEmotions} mots.</p>
+    <div id="apres">${puces([], "data-apres")}</div>
+    <button class="bouton plein" style="margin-top:16px" id="okApres">C'est noté</button>
+    <button class="lien" style="margin-top:14px" id="passer">Passer</button>`;
   const fin = () => { fermer(); afficher(vue, true); };
-  el.querySelector(".humeurs").onclick = e => { const b = e.target.closest("[data-apres]"); if (!b) return;
-    const r = S.get("ressentis", {}), k = auj(); r[k] = [...(r[k] || []), { ex: x.id, n: +b.dataset.apres }]; S.set("ressentis", r);
-    if (!(journal()[k] || {}).humeur) { const sv = journal.jour; journal.jour = null; majJour({ humeur: +b.dataset.apres }); journal.jour = sv; }
-    toast("C'est noté 💛"); fin(); };
+  $("#apres", el).onclick = e => { const b = e.target.closest("[data-apres]"); if (!b) return; const s = basculerEmotion(choix, b.dataset.apres); if (!s) return; choix = s; b.classList.toggle("on"); };
+  $("#okApres", el).onclick = () => { if (choix.length) { const r = S.get("ressentis", {}), k = auj(); r[k] = [...(r[k] || []), { ex: x.id, mots: choix }]; S.set("ressentis", r);
+    if (!((journal()[k] || {}).emotions || []).length) { const sv = journal.jour; journal.jour = null; majJour({ emotions: choix }); journal.jour = sv; } toast("C'est noté 💛"); } fin(); };
   $("#passer", el).onclick = fin;
 }
 
@@ -571,7 +599,7 @@ function verrou() {
 function ouvrirExercice(id) {
   const x = C.exercices.find(e => e.id === id);
   if (x.type === "respiration") {
-    ouvrir(`<div style="font-size:2.2rem">${x.ico}</div><h1>${esc(x.titre)}</h1><p>${esc(x.intro)}</p>
+    ouvrir(`<div style="font-size:2.2rem">${x.ico}</div><h1>${esc(x.titre)}</h1><p class="aide-exo">${esc(x.aide || "")}</p><p>${esc(x.intro)}</p>
       <div class="souffle"><div class="bulle" id="bulle"><span id="consigne">Prêt·e ?</span></div>
       <div class="chrono" id="chrono">${Math.floor(x.total / 60)}:00</div>
       <button class="bouton" id="go">Commencer</button></div>`, el => {
@@ -599,7 +627,7 @@ function ouvrirExercice(id) {
       const lm = $("#lanceMin", el); if (lm) lm.onclick = () => { lm.hidden = true; let r = x.minuteur;
         minuteurs.push(setInterval(() => { r--; $("#chrono", el).textContent = `${Math.floor(r / 60)}:${pad(r % 60)}`; if (r <= 0) { stopMinuteurs(); $("#chrono", el).textContent = "C'est passé 🌊"; } }, 1000)); };
     };
-    ouvrir(`<div style="font-size:2.2rem">${x.ico}</div><h1>${esc(x.titre)}</h1><p class="doux">${esc(x.intro)}</p><div id="etapes"></div>`, rendu);
+    ouvrir(`<div style="font-size:2.2rem">${x.ico}</div><h1>${esc(x.titre)}</h1><p class="aide-exo">${esc(x.aide || "")}</p><p class="doux">${esc(x.intro)}</p><div id="etapes"></div>`, rendu);
   }
 }
 
