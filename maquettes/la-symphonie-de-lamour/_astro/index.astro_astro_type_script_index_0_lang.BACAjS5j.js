@@ -1,0 +1,1 @@
+import{t as e}from"./lecteur.DTGjfnZn.js";e(`.mq-voix--page .mq-temvideo`);
